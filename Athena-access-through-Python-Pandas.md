@@ -6,10 +6,10 @@ client = boto3.client('athena')
 response = client.start_query_execution(
     QueryString=query,
     QueryExecutionContext={
-        'Database': 'devbridge' #enter the database name
+        'Database': 'database' #enter the database name
     },
     ResultConfiguration={
-        'OutputLocation': 's3://forecasting-analytics/pandas/path/' #enter the path of the s3 staging directory
+        'OutputLocation': 's3://bucket/pandas/path/' #enter the path of the s3 staging directory
     }
 )
 
@@ -25,13 +25,13 @@ print(execution_id)
 import pandas as pd
 import io
 s3client = boto3.client('s3')
-obj = s3client.get_object(Bucket='forecasting-analytics', Key='pandas/path/'+execution_id+'.csv')
+obj = s3client.get_object(Bucket='bucket', Key='pandas/path/'+execution_id+'.csv')
 df = pd.read_csv(io.BytesIO(obj['Body'].read()))
 
 df.head()
 
 #to delete the files in the path after the file is read in pandas
 s3 = boto3.resource('s3')
-my_bucket = s3.Bucket('forecasting-analytics')
+my_bucket = s3.Bucket('bucket')
 for item in my_bucket.objects.filter(Prefix='pandas/path/'):
     item.delete()
